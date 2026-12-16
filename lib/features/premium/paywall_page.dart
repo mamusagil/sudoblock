@@ -37,9 +37,9 @@ class _PaywallPageState extends State<PaywallPage> {
     });
     final ok = await action();
     if (!mounted) return;
-    if (ok) {
-      Navigator.of(context).pop(true);
-    } else {
+    // On success the PremiumCubit flips to premium and the listener below
+    // closes this page, so only the failure case needs handling here.
+    if (!ok) {
       setState(() {
         _busy = false;
         _message = failure;
@@ -108,101 +108,111 @@ class _PaywallPageState extends State<PaywallPage> {
       ),
     );
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: l10n.premiumNotNow,
-                  onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close, color: AppColors.primary),
+    return BlocListener<PremiumCubit, PremiumState>(
+      listenWhen: (previous, current) =>
+          !previous.isPremium && current.isPremium,
+      listener: (context, _) => Navigator.of(context).pop(true),
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    tooltip: l10n.premiumNotNow,
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close, color: AppColors.primary),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              const Icon(
-                Icons.workspace_premium_rounded,
-                size: 84,
-                color: AppColors.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.premiumTitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1,
+                const Spacer(),
+                const Icon(
+                  Icons.workspace_premium_rounded,
+                  size: 84,
                   color: AppColors.primary,
                 ),
-              ),
-              const SizedBox(height: 28),
-              feature(l10n.premiumFeatureFalling),
-              feature(l10n.premiumFeaturePlace),
-              feature(l10n.premiumFeatureOnce),
-              const Spacer(),
-              if (!available)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    l10n.premiumUnavailable,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.givenDigit.withValues(alpha: 0.7),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.premiumTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -1,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                feature(l10n.premiumFeatureFalling),
+                feature(l10n.premiumFeaturePlace),
+                feature(l10n.premiumFeatureOnce),
+                const Spacer(),
+                if (!available)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      l10n.premiumUnavailable,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.givenDigit.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ),
+                if (_message != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      _message!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.givenDigit.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ),
+                SizedBox(
+                  height: 56,
+                  child: FilledButton(
+                    onPressed: _busy || !available
+                        ? null
+                        : () => _run(() => _buy(premium), null),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: Text(
+                      price == null
+                          ? l10n.premiumBuy
+                          : '${l10n.premiumBuy} · $price',
                     ),
                   ),
                 ),
-              if (_message != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    _message!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.givenDigit.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ),
-              SizedBox(
-                height: 56,
-                child: FilledButton(
+                const SizedBox(height: 4),
+                TextButton(
                   onPressed: _busy || !available
                       ? null
-                      : () => _run(() => _buy(premium), null),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  child: Text(
-                    price == null
-                        ? l10n.premiumBuy
-                        : '${l10n.premiumBuy} · $price',
-                  ),
+                      : () => _run(premium.restore, l10n.premiumRestoreNothing),
+                  child: Text(l10n.premiumRestore),
                 ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: _busy || !available
-                    ? null
-                    : () => _run(premium.restore, l10n.premiumRestoreNothing),
-                child: Text(l10n.premiumRestore),
-              ),
-              TextButton(
-                onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.premiumNotNow),
-              ),
-            ],
+                if (premium.service.canRedeemCode)
+                  TextButton(
+                    onPressed: _busy ? null : premium.service.redeemCode,
+                    child: Text(l10n.premiumRedeem),
+                  ),
+                TextButton(
+                  onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                  child: Text(l10n.premiumNotNow),
+                ),
+              ],
+            ),
           ),
         ),
       ),

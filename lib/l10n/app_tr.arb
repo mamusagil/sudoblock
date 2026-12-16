@@ -38,5 +38,6 @@
   "premiumUnavailable": "Satın alma henüz kullanılamıyor.",
   "premiumRestoreNothing": "Önceki bir satın alma bulunamadı.",
   "premiumBadge": "Premium",
-  "premiumFreeLeft": "{count} ücretsiz oyun kaldı"
+  "premiumFreeLeft": "{count} ücretsiz oyun kaldı",
+  "premiumRedeem": "Kodu kullan"
 }

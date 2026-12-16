@@ -39,5 +39,6 @@
   "premiumRestoreNothing": "No earlier purchase found.",
   "premiumBadge": "Premium",
   "premiumFreeLeft": "{count} free games left",
-  "@premiumFreeLeft": {"placeholders": {"count": {"type": "int"}}}
+  "@premiumFreeLeft": {"placeholders": {"count": {"type": "int"}}},
+  "premiumRedeem": "Redeem code"
 }

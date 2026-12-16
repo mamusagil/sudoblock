@@ -132,4 +132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String premiumFreeLeft(int count) {
     return '$count free games left';
   }
+
+  @override
+  String get premiumRedeem => 'Redeem code';
 }

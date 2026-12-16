@@ -132,4 +132,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String premiumFreeLeft(int count) {
     return '$count ücretsiz oyun kaldı';
   }
+
+  @override
+  String get premiumRedeem => 'Kodu kullan';
 }

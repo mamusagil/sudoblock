@@ -328,6 +328,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} free games left'**
   String premiumFreeLeft(int count);
+
+  /// No description provided for @premiumRedeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem code'**
+  String get premiumRedeem;
 }
 
 class _AppLocalizationsDelegate

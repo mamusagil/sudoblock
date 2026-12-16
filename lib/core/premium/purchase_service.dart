@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 
 /// Product id of the one-time Premium purchase. Create a non-consumable
 /// product with this exact id in both App Store Connect and Play Console.
@@ -23,6 +24,13 @@ abstract class PurchaseService {
   /// Localised price from the store, or null when unknown.
   String? get priceLabel;
 
+  /// Whether the store offers an in-app sheet to redeem a promo / offer code.
+  bool get canRedeemCode;
+
+  /// Opens the store's code redemption sheet. The resulting purchase arrives
+  /// through [init]'s `onPurchased` callback.
+  Future<void> redeemCode();
+
   /// Starts the purchase. Returns true when Premium was bought.
   Future<bool> buy();
 
@@ -38,6 +46,12 @@ class FakePurchaseService implements PurchaseService {
 
   @override
   bool get isAvailable => true;
+
+  @override
+  bool get canRedeemCode => false;
+
+  @override
+  Future<void> redeemCode() async {}
 
   @override
   String? get priceLabel => null;
@@ -104,6 +118,18 @@ class StorePurchaseService implements PurchaseService {
 
   @override
   bool get isAvailable => _product != null;
+
+  // Android has no in-app sheet: codes are redeemed in the Play Store app.
+  @override
+  bool get canRedeemCode =>
+      defaultTargetPlatform == TargetPlatform.iOS && _product != null;
+
+  @override
+  Future<void> redeemCode() async {
+    final addition = _iap
+        .getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>();
+    await addition.presentCodeRedemptionSheet();
+  }
 
   @override
   String? get priceLabel => _product?.price;
