@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appTitle": "SudoBlock",
+  "blockPuzzleTitle": "SudoBlock",
+  "blockPuzzleScore": "Score",
+  "blockPuzzleBest": "Best",
+  "blockPuzzleGameOverTitle": "No moves left",
+  "blockPuzzlePlayAgain": "Play again",
+  "blockPuzzleHint": "Drag the blocks onto the grid. Fill a row, a column or a 3×3 box to clear it."
+}

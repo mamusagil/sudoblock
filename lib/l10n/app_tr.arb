@@ -1,0 +1,10 @@
+{
+  "@@locale": "tr",
+  "appTitle": "SudoBlock",
+  "blockPuzzleTitle": "SudoBlock",
+  "blockPuzzleScore": "Skor",
+  "blockPuzzleBest": "En iyi",
+  "blockPuzzleGameOverTitle": "Hamle kalmadı",
+  "blockPuzzlePlayAgain": "Tekrar oyna",
+  "blockPuzzleHint": "Blokları ızgaraya sürükle. Bir satırı, sütunu ya da 3×3 kutuyu doldurunca silinir."
+}
