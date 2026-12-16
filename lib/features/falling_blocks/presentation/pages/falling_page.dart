@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/sudoku_colors.dart';
 import '../../../../core/widgets/block_painting.dart';
+import '../../../../core/widgets/pause_menu.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/falling_board.dart';
 import '../../domain/falling_piece.dart';
@@ -85,7 +86,11 @@ class _FallingViewState extends State<_FallingView>
                   ),
                 ),
                 if (state.isPaused && !state.isGameOver)
-                  _PausedOverlay(l10n: l10n),
+                  PauseMenu(
+                    onResume: context.read<FallingCubit>().resume,
+                    onRestart: context.read<FallingCubit>().restart,
+                    onExit: () => Navigator.of(context).maybePop(),
+                  ),
                 if (state.isGameOver)
                   _GameOverOverlay(l10n: l10n, state: state),
               ],
@@ -517,98 +522,6 @@ class _FastFallButtonState extends State<_FastFallButton> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PausedOverlay extends StatelessWidget {
-  const _PausedOverlay({required this.l10n});
-
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = SudokuColors.of(context);
-    final cubit = context.read<FallingCubit>();
-
-    return Positioned.fill(
-      child: ColoredBox(
-        color: colors.overlayScrim,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _MenuButton(
-                    label: l10n.fallingResume,
-                    onPressed: cubit.resume,
-                    filled: true,
-                  ),
-                  const SizedBox(height: 12),
-                  _MenuButton(
-                    label: l10n.fallingRestart,
-                    onPressed: cubit.restart,
-                  ),
-                  const SizedBox(height: 12),
-                  _MenuButton(
-                    label: l10n.fallingExit,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MenuButton extends StatelessWidget {
-  const _MenuButton({
-    required this.label,
-    required this.onPressed,
-    this.filled = false,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(22),
-    );
-    const textStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w500);
-
-    return SizedBox(
-      height: 64,
-      child: filled
-          ? FilledButton(
-              onPressed: onPressed,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: shape,
-                textStyle: textStyle,
-              ),
-              child: Text(label),
-            )
-          : OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary, width: 1.5),
-                shape: shape,
-                textStyle: textStyle,
-              ),
-              child: Text(label),
-            ),
     );
   }
 }

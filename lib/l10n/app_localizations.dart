@@ -262,6 +262,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Place blocks\n• Drag the three pieces onto the 9×9 grid.\n• Fill a full row, column or 3×3 box to clear it.\n• Clearing several at once scores more.\n• The game ends when none of the pieces fits.\n\nFalling blocks\n• Blocks fall into a 9-wide well. Move them sideways, rotate them, and hold the down button to speed up.\n• Complete a full row or a full 3×3 box to clear it; then every column drops on its own, so chains can follow.\n• Every 8 clears the level goes up and blocks fall faster.\n• The game ends when a new block no longer fits.\n• Use the pause button to resume, restart or leave.'**
   String get rulesBody;
+
+  /// No description provided for @premiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SudoBlock Premium'**
+  String get premiumTitle;
+
+  /// No description provided for @premiumFeatureFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling blocks mode'**
+  String get premiumFeatureFalling;
+
+  /// No description provided for @premiumFeaturePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Place blocks games'**
+  String get premiumFeaturePlace;
+
+  /// No description provided for @premiumFeatureOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time purchase, no ads'**
+  String get premiumFeatureOnce;
+
+  /// No description provided for @premiumBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Premium'**
+  String get premiumBuy;
+
+  /// No description provided for @premiumRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get premiumRestore;
+
+  /// No description provided for @premiumNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get premiumNotNow;
+
+  /// No description provided for @premiumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not available yet.'**
+  String get premiumUnavailable;
+
+  /// No description provided for @premiumRestoreNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier purchase found.'**
+  String get premiumRestoreNothing;
+
+  /// No description provided for @premiumBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premiumBadge;
+
+  /// No description provided for @premiumFreeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} free games left'**
+  String premiumFreeLeft(int count);
 }
 
 class _AppLocalizationsDelegate

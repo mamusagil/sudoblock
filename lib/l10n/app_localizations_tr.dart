@@ -97,4 +97,39 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rulesBody =>
       'Blokları yerleştir\n• Üç parçayı 9×9 tahtaya sürükle.\n• Dolan satır, sütun ya da 3×3 kutu silinir.\n• Aynı anda birden fazlasını silmek daha çok puan kazandırır.\n• Hiçbir parça sığmayınca oyun biter.\n\nDüşen bloklar\n• Bloklar 9 sütunluk kuyuya düşer. Yana kaydır, döndür, aşağı oka basılı tutarak hızlandır.\n• Dolan satır ya da 3×3 kutu silinir; sonra her sütun kendi başına aşağı iner, böylece zincirleme silmeler olabilir.\n• Her 8 silmede seviye artar ve bloklar daha hızlı düşer.\n• Yeni blok sığmayınca oyun biter.\n• Devam etmek, yeniden başlamak ya da çıkmak için pause tuşunu kullan.';
+
+  @override
+  String get premiumTitle => 'SudoBlock Premium';
+
+  @override
+  String get premiumFeatureFalling => 'Düşen bloklar modu';
+
+  @override
+  String get premiumFeaturePlace => 'Sınırsız Blok yerleştir oyunu';
+
+  @override
+  String get premiumFeatureOnce => 'Tek seferlik ödeme, reklam yok';
+
+  @override
+  String get premiumBuy => 'Premium\'u aç';
+
+  @override
+  String get premiumRestore => 'Satın alımları geri yükle';
+
+  @override
+  String get premiumNotNow => 'Şimdi değil';
+
+  @override
+  String get premiumUnavailable => 'Satın alma henüz kullanılamıyor.';
+
+  @override
+  String get premiumRestoreNothing => 'Önceki bir satın alma bulunamadı.';
+
+  @override
+  String get premiumBadge => 'Premium';
+
+  @override
+  String premiumFreeLeft(int count) {
+    return '$count ücretsiz oyun kaldı';
+  }
 }

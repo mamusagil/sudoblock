@@ -97,4 +97,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rulesBody =>
       'Place blocks\n• Drag the three pieces onto the 9×9 grid.\n• Fill a full row, column or 3×3 box to clear it.\n• Clearing several at once scores more.\n• The game ends when none of the pieces fits.\n\nFalling blocks\n• Blocks fall into a 9-wide well. Move them sideways, rotate them, and hold the down button to speed up.\n• Complete a full row or a full 3×3 box to clear it; then every column drops on its own, so chains can follow.\n• Every 8 clears the level goes up and blocks fall faster.\n• The game ends when a new block no longer fits.\n• Use the pause button to resume, restart or leave.';
+
+  @override
+  String get premiumTitle => 'SudoBlock Premium';
+
+  @override
+  String get premiumFeatureFalling => 'Falling blocks mode';
+
+  @override
+  String get premiumFeaturePlace => 'Unlimited Place blocks games';
+
+  @override
+  String get premiumFeatureOnce => 'One-time purchase, no ads';
+
+  @override
+  String get premiumBuy => 'Unlock Premium';
+
+  @override
+  String get premiumRestore => 'Restore purchases';
+
+  @override
+  String get premiumNotNow => 'Not now';
+
+  @override
+  String get premiumUnavailable => 'Purchases are not available yet.';
+
+  @override
+  String get premiumRestoreNothing => 'No earlier purchase found.';
+
+  @override
+  String get premiumBadge => 'Premium';
+
+  @override
+  String premiumFreeLeft(int count) {
+    return '$count free games left';
+  }
 }

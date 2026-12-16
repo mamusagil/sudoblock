@@ -3,10 +3,13 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/premium/premium_cubit.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/sudoku_colors.dart';
 import '../../../../core/widgets/block_painting.dart';
+import '../../../../core/widgets/pause_menu.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../premium/paywall_page.dart';
 import '../../domain/block_board.dart';
 import '../../domain/block_piece.dart';
 import '../cubit/block_puzzle_cubit.dart';
@@ -51,9 +54,16 @@ class _BlockPuzzleView extends StatefulWidget {
   State<_BlockPuzzleView> createState() => _BlockPuzzleViewState();
 }
 
+/// Extra drop area below the board; matches the finger offset of the drag.
+const double _dropZoneExtra = 64;
+
 class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
   final GlobalKey _boardKey = GlobalKey();
   final ValueNotifier<_Hover?> _hover = ValueNotifier(null);
+  bool _paused = false;
+
+  /// Whether the current game has been counted against the free allowance.
+  bool _counted = false;
 
   @override
   void dispose() {
@@ -87,21 +97,47 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
     context.read<BlockPuzzleCubit>().place(slot, target.row, target.col);
   }
 
+  /// Starts a new game, asking for Premium first when the free games are used.
+  Future<void> _restart() async {
+    final premium = context.read<PremiumCubit>();
+    final cubit = context.read<BlockPuzzleCubit>();
+    final navigator = Navigator.of(context);
+    if (!premium.state.canStartPlaceGame) {
+      final unlocked = await showPaywall(context);
+      if (!unlocked) {
+        await navigator.maybePop();
+        return;
+      }
+    }
+    if (!mounted) return;
+    cubit.restart();
+    setState(() {
+      _paused = false;
+      _counted = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = SudokuColors.of(context);
-    // Leave room for the top bar, hint and tray so short screens don't overflow.
+    // Leave room for the top bar, hint, tray and the extra drop zone below
+    // the board so short screens don't overflow.
     final boardSide =
         ((MediaQuery.sizeOf(context).height -
                     MediaQuery.paddingOf(context).vertical -
-                    170) /
+                    230) /
                 1.28)
             .clamp(120.0, 420.0);
 
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<BlockPuzzleCubit, BlockPuzzleState>(
+        child: BlocConsumer<BlockPuzzleCubit, BlockPuzzleState>(
+          listenWhen: (_, current) => !_counted && current.score > 0,
+          listener: (context, _) {
+            _counted = true;
+            context.read<PremiumCubit>().registerPlaceGameStarted();
+          },
           builder: (context, state) {
             return Stack(
               children: [
@@ -109,7 +145,11 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: Column(
                     children: [
-                      _TopBar(l10n: l10n, state: state),
+                      _TopBar(
+                        l10n: l10n,
+                        state: state,
+                        onPause: () => setState(() => _paused = true),
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         l10n.blockPuzzleHint,
@@ -124,9 +164,12 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                         builder: (context, constraints) {
                           final side = min(constraints.maxWidth, boardSide);
                           return Center(
+                            // The piece floats above the finger, so reaching the
+                            // bottom row means the finger is below the board.
+                            // Extend the drop zone downwards to allow that.
                             child: SizedBox(
                               width: side,
-                              height: side,
+                              height: side + _dropZoneExtra,
                               child: DragTarget<int>(
                                 onWillAcceptWithDetails: (_) => true,
                                 onMove: (details) => _updateHover(
@@ -140,8 +183,12 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                                   details.offset,
                                   side / BlockBoard.size,
                                 ),
-                                builder: (context, _, _) =>
-                                    ValueListenableBuilder<_Hover?>(
+                                builder: (context, _, _) => Align(
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(
+                                    width: side,
+                                    height: side,
+                                    child: ValueListenableBuilder<_Hover?>(
                                       valueListenable: _hover,
                                       builder: (context, hover, _) =>
                                           CustomPaint(
@@ -153,6 +200,8 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                                             ),
                                           ),
                                     ),
+                                  ),
+                                ),
                               ),
                             ),
                           );
@@ -191,7 +240,17 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                   ),
                 ),
                 if (state.isGameOver)
-                  _GameOverOverlay(l10n: l10n, state: state),
+                  _GameOverOverlay(
+                    l10n: l10n,
+                    state: state,
+                    onPlayAgain: _restart,
+                  ),
+                if (_paused && !state.isGameOver)
+                  PauseMenu(
+                    onResume: () => setState(() => _paused = false),
+                    onRestart: _restart,
+                    onExit: () => Navigator.of(context).maybePop(),
+                  ),
               ],
             );
           },
@@ -202,45 +261,51 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.l10n, required this.state});
+  const _TopBar({
+    required this.l10n,
+    required this.state,
+    required this.onPause,
+  });
 
   final AppLocalizations l10n;
   final BlockPuzzleState state;
+  final VoidCallback onPause;
 
   @override
   Widget build(BuildContext context) {
     final colors = SudokuColors.of(context);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark
+        ? colors.givenDigit.withValues(alpha: 0.55)
+        : colors.givenDigit.withValues(alpha: 0.95);
+    final valueColor = isDark ? AppColors.primary : const Color(0xFF3446C9);
+
     Widget stat(String label, int value) => Column(
       children: [
         Text(
-          label.toUpperCase(),
+          label.toLowerCase(),
           style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            color: colors.givenDigit.withValues(alpha: 0.55),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: labelColor,
           ),
         ),
         Text(
           '$value',
-          style: const TextStyle(
-            fontSize: 22,
+          style: TextStyle(
+            fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: AppColors.primary,
+            color: valueColor,
           ),
         ),
       ],
     );
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        if (Navigator.of(context).canPop())
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).pop(),
-          )
-        else
-          const SizedBox(width: 8),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             l10n.blockPuzzleTitle,
@@ -255,7 +320,27 @@ class _TopBar extends StatelessWidget {
         stat(l10n.blockPuzzleScore, state.score),
         const SizedBox(width: 20),
         stat(l10n.blockPuzzleBest, state.bestScore),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
+        Transform.translate(
+          offset: const Offset(0, 1),
+          child: Material(
+            color: colors.headerChip,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onPause,
+              child: const SizedBox(
+                width: 40,
+                height: 36,
+                child: Icon(
+                  Icons.pause_rounded,
+                  size: 24,
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -451,10 +536,15 @@ class _BoardPainter extends CustomPainter {
 }
 
 class _GameOverOverlay extends StatelessWidget {
-  const _GameOverOverlay({required this.l10n, required this.state});
+  const _GameOverOverlay({
+    required this.l10n,
+    required this.state,
+    required this.onPlayAgain,
+  });
 
   final AppLocalizations l10n;
   final BlockPuzzleState state;
+  final VoidCallback onPlayAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -482,7 +572,7 @@ class _GameOverOverlay extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: context.read<BlockPuzzleCubit>().restart,
+                onPressed: onPlayAgain,
                 child: Text(l10n.blockPuzzlePlayAgain),
               ),
             ],
