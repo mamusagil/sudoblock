@@ -5,6 +5,7 @@ import '../../core/theme/sudoku_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../block_puzzle/presentation/pages/block_puzzle_page.dart';
 import '../falling_blocks/presentation/pages/falling_page.dart';
+import '../settings/settings_sheet.dart';
 
 class ModePickerPage extends StatelessWidget {
   const ModePickerPage({super.key});
@@ -21,14 +22,29 @@ class ModePickerPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 32),
-              Text(
-                l10n.appTitle,
-                style: const TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1.5,
-                  color: AppColors.primary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.appTitle,
+                      style: const TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.5,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.settingsTitle,
+                    onPressed: () => showSettingsSheet(context),
+                    icon: const Icon(
+                      Icons.settings_outlined,
+                      size: 28,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 32),
               _ModeCard(

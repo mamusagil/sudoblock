@@ -33,14 +33,7 @@ void main() {
     await tester.pumpWidget(const SudoBlockApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Falling blocks'));
-    await settleRoute(tester);
     await tester.tap(find.byIcon(Icons.settings_outlined));
-    await settleRoute(tester);
-    // The gear pauses the game and opens the pause menu.
-    expect(find.text('Resume'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
-    await tester.tap(find.text('Settings'));
     await settleRoute(tester);
     expect(find.byType(Switch), findsOneWidget);
 
@@ -60,6 +53,24 @@ void main() {
 
     await tester.tap(find.text('Oyun kuralları'));
     await settleRoute(tester);
-    expect(find.textContaining('9 sütunluk'), findsOneWidget);
+    expect(find.textContaining('Blokları yerleştir'), findsOneWidget);
+  });
+
+  testWidgets('pause button in falling game opens the pause menu', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SudoBlockApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Falling blocks'));
+    await settleRoute(tester);
+    expect(find.byIcon(Icons.settings_outlined), findsNothing);
+    await tester.tap(find.byIcon(Icons.pause_rounded));
+    await settleRoute(tester);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Restart game'), findsOneWidget);
+    expect(find.text('Leave game'), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
   });
 }

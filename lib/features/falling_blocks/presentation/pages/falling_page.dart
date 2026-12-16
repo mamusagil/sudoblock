@@ -8,7 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/sudoku_colors.dart';
 import '../../../../core/widgets/block_painting.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../settings/settings_sheet.dart';
 import '../../domain/falling_board.dart';
 import '../../domain/falling_piece.dart';
 import '../cubit/falling_cubit.dart';
@@ -139,6 +138,7 @@ class _TopBar extends StatelessWidget {
     );
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         const SizedBox(width: 8),
         Expanded(
@@ -157,24 +157,7 @@ class _TopBar extends StatelessWidget {
         stat(l10n.blockPuzzleScore, state.score),
         stat(l10n.fallingLines, state.lines),
         stat(l10n.fallingLevel, state.level),
-        const SizedBox(width: 10),
-        Material(
-          color: colors.headerChip,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: context.read<FallingCubit>().pause,
-            child: const SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                Icons.settings_outlined,
-                size: 22,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -276,6 +259,24 @@ class _PlayfieldState extends State<_Playfield> {
                           border: Border.all(color: colors.gridThin),
                         ),
                         child: CustomPaint(painter: _NextPainter(state.next)),
+                      ),
+                      const SizedBox(height: 12),
+                      Material(
+                        color: colors.headerChip,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: context.read<FallingCubit>().pause,
+                          child: SizedBox(
+                            width: nextWidth,
+                            height: 48,
+                            child: const Icon(
+                              Icons.pause_rounded,
+                              size: 26,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -551,11 +552,6 @@ class _PausedOverlay extends StatelessWidget {
                   _MenuButton(
                     label: l10n.fallingRestart,
                     onPressed: cubit.restart,
-                  ),
-                  const SizedBox(height: 12),
-                  _MenuButton(
-                    label: l10n.settingsTitle,
-                    onPressed: () => showSettingsSheet(context),
                   ),
                   const SizedBox(height: 12),
                   _MenuButton(
