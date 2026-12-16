@@ -116,8 +116,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       return this;
     }
     return SudokuColors(
-      boardBackground:
-          Color.lerp(boardBackground, other.boardBackground, t)!,
+      boardBackground: Color.lerp(boardBackground, other.boardBackground, t)!,
       cellFill: Color.lerp(cellFill, other.cellFill, t)!,
       cellSelected: Color.lerp(cellSelected, other.cellSelected, t)!,
       cellHighlight: Color.lerp(cellHighlight, other.cellHighlight, t)!,

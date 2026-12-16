@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sudoblock/app.dart';
 
 /// The falling game owns a periodic timer, so pumpAndSettle would never end.
@@ -10,17 +11,55 @@ Future<void> settleRoute(WidgetTester tester) async {
 
 void main() {
   testWidgets('mode picker opens both games', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const SudoBlockApp());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Falling blocks'));
     await settleRoute(tester);
     expect(find.text('Falling Blocks'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await settleRoute(tester);
 
     await tester.tap(find.text('Place blocks'));
     await tester.pumpAndSettle();
     expect(find.text('SudoBlock'), findsWidgets);
+  });
+
+  testWidgets('settings sheet switches language, theme and shows rules', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const SudoBlockApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Falling blocks'));
+    await settleRoute(tester);
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await settleRoute(tester);
+    // The gear pauses the game and opens the pause menu.
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(find.text('Settings'));
+    await settleRoute(tester);
+    expect(find.byType(Switch), findsOneWidget);
+
+    await tester.tap(find.byType(Switch));
+    await settleRoute(tester);
+    expect(
+      Theme.of(tester.element(find.byType(Switch))).brightness,
+      Brightness.dark,
+    );
+
+    await tester.tap(find.text('English'));
+    await settleRoute(tester);
+    await tester.tap(find.text('Türkçe').last);
+    await settleRoute(tester);
+    expect(find.text('Ayarlar'), findsWidgets);
+    expect(find.text('Koyu tema'), findsOneWidget);
+
+    await tester.tap(find.text('Oyun kuralları'));
+    await settleRoute(tester);
+    expect(find.textContaining('9 sütunluk'), findsOneWidget);
   });
 }

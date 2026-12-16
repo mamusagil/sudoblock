@@ -9,8 +9,8 @@ import 'falling_state.dart';
 
 class FallingCubit extends Cubit<FallingState> {
   FallingCubit({Random? random, this._autoTick = true})
-      : _generator = FallingShapeGenerator(random),
-        super(_initial(FallingShapeGenerator(random))) {
+    : _generator = FallingShapeGenerator(random),
+      super(_initial(FallingShapeGenerator(random))) {
     _start(bestScore: 0);
   }
 
@@ -19,11 +19,8 @@ class FallingCubit extends Cubit<FallingState> {
   Timer? _timer;
   int _timerLevel = 0;
 
-  static FallingState _initial(FallingShapeGenerator g) => FallingState(
-        board: FallingBoard.empty(),
-        current: null,
-        next: g.next(),
-      );
+  static FallingState _initial(FallingShapeGenerator g) =>
+      FallingState(board: FallingBoard.empty(), current: null, next: g.next());
 
   void _start({required int bestScore}) {
     final first = _generator.next();
@@ -46,7 +43,7 @@ class FallingCubit extends Cubit<FallingState> {
   void _schedule() {
     _timer?.cancel();
     _timer = null;
-    if (!_autoTick || state.isGameOver) return;
+    if (!_autoTick || state.isGameOver || state.isPaused) return;
     _timerLevel = state.level;
     _timer = Timer.periodic(_interval, (_) => tick());
   }
@@ -54,7 +51,7 @@ class FallingCubit extends Cubit<FallingState> {
   /// Advances the game by one step: the piece falls a row, or locks.
   void tick() {
     final piece = state.current;
-    if (state.isGameOver || piece == null) return;
+    if (state.isGameOver || state.isPaused || piece == null) return;
     if (state.board.fits(piece.cells, piece.row + 1, piece.col)) {
       emit(state.copyWith(current: piece.moved(1, 0)));
     } else {
@@ -90,12 +87,27 @@ class FallingCubit extends Cubit<FallingState> {
     }
   }
 
+  void pause() {
+    if (state.isGameOver || state.isPaused) return;
+    _timer?.cancel();
+    _timer = null;
+    emit(state.copyWith(isPaused: true));
+  }
+
+  void resume() {
+    if (state.isGameOver || !state.isPaused) return;
+    emit(state.copyWith(isPaused: false));
+    _schedule();
+  }
+
+  void togglePause() => state.isPaused ? resume() : pause();
+
   void moveLeft() => _shift(-1);
   void moveRight() => _shift(1);
 
   void _shift(int dCol) {
     final piece = state.current;
-    if (state.isGameOver || piece == null) return;
+    if (state.isGameOver || state.isPaused || piece == null) return;
     if (state.board.fits(piece.cells, piece.row, piece.col + dCol)) {
       emit(state.copyWith(current: piece.moved(0, dCol)));
     }
@@ -103,7 +115,7 @@ class FallingCubit extends Cubit<FallingState> {
 
   void rotate() {
     final piece = state.current;
-    if (state.isGameOver || piece == null) return;
+    if (state.isGameOver || state.isPaused || piece == null) return;
     final turned = piece.rotated();
     for (final kick in const [0, -1, 1, -2, 2]) {
       if (state.board.fits(turned.cells, turned.row, turned.col + kick)) {
@@ -116,7 +128,7 @@ class FallingCubit extends Cubit<FallingState> {
   /// Moves the piece down one row for a small bonus, locking if it cannot.
   void softDrop() {
     final piece = state.current;
-    if (state.isGameOver || piece == null) return;
+    if (state.isGameOver || state.isPaused || piece == null) return;
     if (state.board.fits(piece.cells, piece.row + 1, piece.col)) {
       emit(
         state.copyWith(
@@ -132,7 +144,7 @@ class FallingCubit extends Cubit<FallingState> {
 
   void hardDrop() {
     final piece = state.current;
-    if (state.isGameOver || piece == null) return;
+    if (state.isGameOver || state.isPaused || piece == null) return;
     final row = state.board.landingRow(piece.cells, piece.row, piece.col);
     _lock(piece.moved(row - piece.row, 0));
   }

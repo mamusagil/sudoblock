@@ -10,6 +10,7 @@ class FallingState {
     this.lines = 0,
     this.bestScore = 0,
     this.isGameOver = false,
+    this.isPaused = false,
   });
 
   final FallingBoard board;
@@ -19,6 +20,7 @@ class FallingState {
   final int lines;
   final int bestScore;
   final bool isGameOver;
+  final bool isPaused;
 
   int get level => lines ~/ 8 + 1;
 
@@ -31,6 +33,7 @@ class FallingState {
     int? lines,
     int? bestScore,
     bool? isGameOver,
+    bool? isPaused,
   }) {
     return FallingState(
       board: board ?? this.board,
@@ -40,6 +43,7 @@ class FallingState {
       lines: lines ?? this.lines,
       bestScore: bestScore ?? this.bestScore,
       isGameOver: isGameOver ?? this.isGameOver,
+      isPaused: isPaused ?? this.isPaused,
     );
   }
 }

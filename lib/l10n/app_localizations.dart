@@ -158,7 +158,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFallingDescription.
   ///
   /// In en, this message translates to:
-  /// **'Blocks fall into a 9-wide well. Complete rows to clear them.'**
+  /// **'Blocks fall into a 9-wide well. Complete rows or 3×3 boxes to clear them.'**
   String get modeFallingDescription;
 
   /// No description provided for @fallingTitle.
@@ -190,6 +190,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag sideways to move, tap to rotate, swipe down to drop.'**
   String get fallingHint;
+
+  /// No description provided for @fallingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get fallingPaused;
+
+  /// No description provided for @fallingResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get fallingResume;
+
+  /// No description provided for @fallingRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart game'**
+  String get fallingRestart;
+
+  /// No description provided for @fallingExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game'**
+  String get fallingExit;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @settingsDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get settingsDarkMode;
+
+  /// No description provided for @settingsRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Game rules'**
+  String get settingsRules;
+
+  /// No description provided for @rulesClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get rulesClose;
+
+  /// No description provided for @rulesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks fall into a 9-wide well. Move them sideways, rotate them, and hold the down button to speed up the fall.\\n\\n• Complete a full row or a full 3×3 box to clear it.\\n• After a clear, every column drops on its own, so chains can follow.\\n• Clearing several at once scores more.\\n• Every 8 clears the level goes up and blocks fall faster.\\n• The game ends when a new block no longer fits.\\n• Use the pause button to resume, restart or leave.'**
+  String get rulesBody;
 }
 
 class _AppLocalizationsDelegate

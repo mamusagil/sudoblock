@@ -43,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modeFallingDescription =>
-      'Blocks fall into a 9-wide well. Complete rows to clear them.';
+      'Blocks fall into a 9-wide well. Complete rows or 3×3 boxes to clear them.';
 
   @override
   String get fallingTitle => 'Falling Blocks';
@@ -60,4 +60,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fallingHint =>
       'Drag sideways to move, tap to rotate, swipe down to drop.';
+
+  @override
+  String get fallingPaused => 'Paused';
+
+  @override
+  String get fallingResume => 'Resume';
+
+  @override
+  String get fallingRestart => 'Restart game';
+
+  @override
+  String get fallingExit => 'Leave game';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get settingsDarkMode => 'Dark mode';
+
+  @override
+  String get settingsRules => 'Game rules';
+
+  @override
+  String get rulesClose => 'Close';
+
+  @override
+  String get rulesBody =>
+      'Blocks fall into a 9-wide well. Move them sideways, rotate them, and hold the down button to speed up the fall.\\n\\n• Complete a full row or a full 3×3 box to clear it.\\n• After a clear, every column drops on its own, so chains can follow.\\n• Clearing several at once scores more.\\n• Every 8 clears the level goes up and blocks fall faster.\\n• The game ends when a new block no longer fits.\\n• Use the pause button to resume, restart or leave.';
 }

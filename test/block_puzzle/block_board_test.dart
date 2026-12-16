@@ -5,10 +5,10 @@ import 'package:sudoblock/features/block_puzzle/domain/block_piece.dart';
 BlockPiece shape(List<String> rows) => BlockPiece('t', _cells(rows), 0);
 
 List<({int row, int col})> _cells(List<String> rows) => [
-      for (var r = 0; r < rows.length; r++)
-        for (var c = 0; c < rows[r].length; c++)
-          if (rows[r][c] == '#') (row: r, col: c),
-    ];
+  for (var r = 0; r < rows.length; r++)
+    for (var c = 0; c < rows[r].length; c++)
+      if (rows[r][c] == '#') (row: r, col: c),
+];
 
 void main() {
   final dot = shape(['#']);

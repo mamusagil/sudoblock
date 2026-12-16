@@ -4,8 +4,10 @@ import 'app_colors.dart';
 
 abstract final class AppTypography {
   static TextTheme textTheme(TextTheme base, {bool isDark = false}) {
-    final onSurface = isDark ? const Color(0xFFF0F0F0) : AppColors.onSurfaceDark;
-  final muted = isDark ? const Color(0xFF9AA3B2) : Colors.grey;
+    final onSurface = isDark
+        ? const Color(0xFFF0F0F0)
+        : AppColors.onSurfaceDark;
+    final muted = isDark ? const Color(0xFF9AA3B2) : Colors.grey;
 
     return base.copyWith(
       headlineMedium: base.headlineMedium?.copyWith(

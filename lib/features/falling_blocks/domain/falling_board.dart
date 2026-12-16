@@ -1,6 +1,6 @@
 import 'falling_piece.dart';
 
-/// Immutable 9x15 well. A cell is 0 when empty, otherwise colorIndex + 1.
+/// Immutable 9x21 well: three 3x3 boxes wide and seven boxes tall. A cell is 0 when empty, otherwise colorIndex + 1.
 class FallingBoard {
   FallingBoard._(this._cells);
 
@@ -8,7 +8,8 @@ class FallingBoard {
 
   /// Nine columns, like a Sudoku row.
   static const int cols = 9;
-  static const int rows = 15;
+  static const int rows = 21;
+  static const int boxSize = 3;
 
   final List<int> _cells;
 
@@ -33,7 +34,9 @@ class FallingBoard {
     return r;
   }
 
-  /// Fixes the piece in place and removes completed rows.
+  /// Fixes the piece in place, then repeatedly clears full rows and full
+  /// aligned 3x3 boxes. After each clear every column settles on its own, so
+  /// chains can follow. [cleared] counts every row and box removed.
   ({FallingBoard board, int cleared}) lock(ActivePiece piece) {
     final cells = List<int>.of(_cells);
     for (final c in piece.cells) {
@@ -41,16 +44,51 @@ class FallingBoard {
           piece.colorIndex + 1;
     }
 
-    final kept = <List<int>>[];
-    for (var r = 0; r < rows; r++) {
-      final line = cells.sublist(r * cols, (r + 1) * cols);
-      if (line.any((v) => v == 0)) kept.add(line);
+    var total = 0;
+    while (true) {
+      final toClear = <int>{};
+      var groups = 0;
+
+      for (var r = 0; r < rows; r++) {
+        final row = [for (var c = 0; c < cols; c++) r * cols + c];
+        if (row.every((i) => cells[i] != 0)) {
+          toClear.addAll(row);
+          groups++;
+        }
+      }
+      for (var br = 0; br < rows; br += boxSize) {
+        for (var bc = 0; bc < cols; bc += boxSize) {
+          final box = [
+            for (var r = 0; r < boxSize; r++)
+              for (var c = 0; c < boxSize; c++) (br + r) * cols + bc + c,
+          ];
+          if (box.every((i) => cells[i] != 0)) {
+            toClear.addAll(box);
+            groups++;
+          }
+        }
+      }
+
+      if (groups == 0) break;
+      total += groups;
+      for (final i in toClear) {
+        cells[i] = 0;
+      }
+      _settleColumns(cells);
     }
-    final cleared = rows - kept.length;
-    final result = <int>[
-      ...List.filled(cleared * cols, 0),
-      for (final line in kept) ...line,
-    ];
-    return (board: FallingBoard._(result), cleared: cleared);
+    return (board: FallingBoard._(cells), cleared: total);
+  }
+
+  /// Drops every column's cells to the bottom, independently of the others.
+  static void _settleColumns(List<int> cells) {
+    for (var c = 0; c < cols; c++) {
+      final column = <int>[
+        for (var r = rows - 1; r >= 0; r--)
+          if (cells[r * cols + c] != 0) cells[r * cols + c],
+      ];
+      for (var r = rows - 1, i = 0; r >= 0; r--, i++) {
+        cells[r * cols + c] = i < column.length ? column[i] : 0;
+      }
+    }
   }
 }

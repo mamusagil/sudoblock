@@ -2,21 +2,14 @@ import 'dart:math';
 
 typedef FallingCell = ({int row, int col});
 
-/// Shape catalogue. This set deliberately uses 1-3 cell pieces and
-/// 5-cell pentominoes only, with no 4-cell pieces.
+/// Deliberately simple shape set.
 const List<List<String>> _shapes = [
   ['#'],
   ['##'],
   ['###'],
   ['#.', '##'],
   ['#####'],
-  ['##', '##', '#.'],
-  ['#.#', '###'],
-  ['###', '.#.', '.#.'],
   ['#..', '#..', '###'],
-  ['#..', '##.', '.##'],
-  ['##.', '.#.', '.##'],
-  ['.#.', '###', '.#.'],
 ];
 
 List<FallingCell> _normalise(Iterable<FallingCell> cells) {
@@ -26,10 +19,10 @@ List<FallingCell> _normalise(Iterable<FallingCell> cells) {
 }
 
 List<FallingCell> _parse(List<String> rows) => [
-      for (var r = 0; r < rows.length; r++)
-        for (var c = 0; c < rows[r].length; c++)
-          if (rows[r][c] == '#') (row: r, col: c),
-    ];
+  for (var r = 0; r < rows.length; r++)
+    for (var c = 0; c < rows[r].length; c++)
+      if (rows[r][c] == '#') (row: r, col: c),
+];
 
 class FallingShape {
   const FallingShape(this.cells, this.colorIndex);
@@ -49,7 +42,12 @@ class ActivePiece {
 
   factory ActivePiece.spawn(FallingShape shape, int boardCols) {
     final width = shape.cells.map((c) => c.col).reduce(max) + 1;
-    return ActivePiece(shape.cells, shape.colorIndex, 0, (boardCols - width) ~/ 2);
+    return ActivePiece(
+      shape.cells,
+      shape.colorIndex,
+      0,
+      (boardCols - width) ~/ 2,
+    );
   }
 
   final List<FallingCell> cells;
@@ -65,9 +63,7 @@ class ActivePiece {
 
   /// Rotated 90 degrees clockwise, kept roughly centred on the old position.
   ActivePiece rotated() {
-    final next = _normalise([
-      for (final c in cells) (row: c.col, col: -c.row),
-    ]);
+    final next = _normalise([for (final c in cells) (row: c.col, col: -c.row)]);
     final newW = next.map((c) => c.col).reduce(max) + 1;
     final newH = next.map((c) => c.row).reduce(max) + 1;
     return ActivePiece(
@@ -84,6 +80,9 @@ class FallingShapeGenerator {
 
   final Random _random;
 
-  FallingShape next() =>
-      fallingCatalogue[_random.nextInt(fallingCatalogue.length)];
+  /// A random shape in a random color, so color never identifies a shape.
+  FallingShape next() {
+    final shape = fallingCatalogue[_random.nextInt(fallingCatalogue.length)];
+    return FallingShape(shape.cells, _random.nextInt(6));
+  }
 }

@@ -43,7 +43,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modeFallingDescription =>
-      'Bloklar 9 sütunluk kuyuya düşer. Satırları tamamlayarak sil.';
+      'Bloklar 9 sütunluk kuyuya düşer. Satırları ya da 3×3 kutuları tamamlayarak sil.';
 
   @override
   String get fallingTitle => 'Düşen Bloklar';
@@ -60,4 +60,41 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get fallingHint =>
       'Yana sürükle, döndürmek için dokun, düşürmek için aşağı kaydır.';
+
+  @override
+  String get fallingPaused => 'Duraklatıldı';
+
+  @override
+  String get fallingResume => 'Devam et';
+
+  @override
+  String get fallingRestart => 'Oyunu yeniden başlat';
+
+  @override
+  String get fallingExit => 'Oyundan çık';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get settingsDarkMode => 'Koyu tema';
+
+  @override
+  String get settingsRules => 'Oyun kuralları';
+
+  @override
+  String get rulesClose => 'Kapat';
+
+  @override
+  String get rulesBody =>
+      'Bloklar 9 sütunluk kuyuya düşer. Onları yana kaydır, döndür ve aşağı oka basılı tutarak düşüşü hızlandır.\\n\\n• Dolan satır ya da dolan 3×3 kutu silinir.\\n• Silince her sütun kendi başına aşağı iner, böylece zincirleme silmeler olabilir.\\n• Birden fazlasını aynı anda silmek daha çok puan kazandırır.\\n• Her 8 silmede seviye artar ve bloklar daha hızlı düşer.\\n• Yeni blok sığmayınca oyun biter.\\n• Devam etmek, yeniden başlamak ya da çıkmak için pause tuşunu kullan.';
 }

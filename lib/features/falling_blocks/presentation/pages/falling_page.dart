@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/sudoku_colors.dart';
 import '../../../../core/widgets/block_painting.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../settings/settings_sheet.dart';
 import '../../domain/falling_board.dart';
 import '../../domain/falling_piece.dart';
 import '../cubit/falling_cubit.dart';
@@ -31,13 +33,37 @@ class FallingPage extends StatelessWidget {
   }
 }
 
-class _FallingView extends StatelessWidget {
+class _FallingView extends StatefulWidget {
   const _FallingView();
+
+  @override
+  State<_FallingView> createState() => _FallingViewState();
+}
+
+class _FallingViewState extends State<_FallingView>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      context.read<FallingCubit>().pause();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = SudokuColors.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -50,23 +76,19 @@ class _FallingView extends StatelessWidget {
                   child: Column(
                     children: [
                       _TopBar(l10n: l10n, state: state),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.fallingHint,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.givenDigit.withValues(alpha: 0.6),
-                        ),
-                      ),
                       const SizedBox(height: 8),
-                      Expanded(child: _Playfield(state: state, l10n: l10n)),
+                      Expanded(
+                        child: _Playfield(state: state, l10n: l10n),
+                      ),
                       const SizedBox(height: 8),
                       const _Controls(),
                     ],
                   ),
                 ),
-                if (state.isGameOver) _GameOverOverlay(l10n: l10n, state: state),
+                if (state.isPaused && !state.isGameOver)
+                  _PausedOverlay(l10n: l10n),
+                if (state.isGameOver)
+                  _GameOverOverlay(l10n: l10n, state: state),
               ],
             );
           },
@@ -86,39 +108,39 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = SudokuColors.of(context);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final labelColor = isDark
+        ? colors.givenDigit.withValues(alpha: 0.55)
+        : colors.givenDigit.withValues(alpha: 0.95);
+    final valueColor = isDark ? AppColors.primary : const Color(0xFF3446C9);
+
     Widget stat(String label, int value) => Padding(
-          padding: const EdgeInsets.only(left: 14),
-          child: Column(
-            children: [
-              Text(
-                label.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: colors.givenDigit.withValues(alpha: 0.55),
-                ),
-              ),
-              Text(
-                '$value',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(left: 14),
+      child: Column(
+        children: [
+          Text(
+            label.toLowerCase(),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: labelColor,
+            ),
           ),
-        );
+          Text(
+            '$value',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Row(
       children: [
-        if (Navigator.of(context).canPop())
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColors.primary),
-            onPressed: () => Navigator.of(context).pop(),
-          )
-        else
-          const SizedBox(width: 8),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             l10n.fallingTitle,
@@ -135,6 +157,24 @@ class _TopBar extends StatelessWidget {
         stat(l10n.blockPuzzleScore, state.score),
         stat(l10n.fallingLines, state.lines),
         stat(l10n.fallingLevel, state.level),
+        const SizedBox(width: 10),
+        Material(
+          color: colors.headerChip,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: context.read<FallingCubit>().pause,
+            child: const SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(
+                Icons.settings_outlined,
+                size: 22,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -152,6 +192,7 @@ class _Playfield extends StatefulWidget {
 
 class _PlayfieldState extends State<_Playfield> {
   double _dragCarry = 0;
+  double _dragCarryY = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -192,8 +233,14 @@ class _PlayfieldState extends State<_Playfield> {
                       _dragCarry += cell;
                     }
                   },
-                  onVerticalDragEnd: (d) {
-                    if ((d.primaryVelocity ?? 0) > 300) cubit.hardDrop();
+                  onVerticalDragStart: (_) => _dragCarryY = 0,
+                  onVerticalDragUpdate: (d) {
+                    _dragCarryY += d.delta.dy;
+                    while (_dragCarryY >= cell) {
+                      cubit.softDrop();
+                      _dragCarryY -= cell;
+                    }
+                    if (_dragCarryY < 0) _dragCarryY = 0;
                   },
                   child: CustomPaint(
                     size: Size(boardW, boardH),
@@ -210,11 +257,13 @@ class _PlayfieldState extends State<_Playfield> {
                   child: Column(
                     children: [
                       Text(
-                        widget.l10n.fallingNext.toUpperCase(),
+                        widget.l10n.fallingNext.toLowerCase(),
                         style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: colors.givenDigit.withValues(alpha: 0.55),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? colors.givenDigit.withValues(alpha: 0.55)
+                              : colors.givenDigit.withValues(alpha: 0.95),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -226,9 +275,7 @@ class _PlayfieldState extends State<_Playfield> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: colors.gridThin),
                         ),
-                        child: CustomPaint(
-                          painter: _NextPainter(state.next),
-                        ),
+                        child: CustomPaint(painter: _NextPainter(state.next)),
                       ),
                     ],
                   ),
@@ -265,22 +312,28 @@ class _WellPainter extends CustomPainter {
     canvas.clipRRect(frame);
     canvas.drawRect(Offset.zero & size, Paint()..color = colors.cellFill);
 
-    // Shade every other 3-column band, echoing Sudoku's regions.
-    for (var band = 1; band < 3; band += 2) {
-      canvas.drawRect(
-        Rect.fromLTWH(band * 3 * cell, 0, 3 * cell, size.height),
-        Paint()..color = colors.cellPeer.withValues(alpha: 0.6),
-      );
+    // Shade alternate 3x3 boxes, since boxes clear like rows do.
+    const box = FallingBoard.boxSize;
+    for (var br = 0; br < FallingBoard.rows ~/ box; br++) {
+      for (var bc = 0; bc < FallingBoard.cols ~/ box; bc++) {
+        if ((br + bc).isOdd) {
+          canvas.drawRect(
+            Rect.fromLTWH(
+              bc * box * cell,
+              br * box * cell,
+              box * cell,
+              box * cell,
+            ),
+            Paint()..color = colors.cellPeer.withValues(alpha: 0.28),
+          );
+        }
+      }
     }
     final thin = Paint()
       ..color = colors.gridThin
       ..strokeWidth = 1;
     for (var c = 1; c < FallingBoard.cols; c++) {
-      canvas.drawLine(
-        Offset(c * cell, 0),
-        Offset(c * cell, size.height),
-        thin,
-      );
+      canvas.drawLine(Offset(c * cell, 0), Offset(c * cell, size.height), thin);
     }
     for (var r = 1; r < FallingBoard.rows; r++) {
       canvas.drawLine(Offset(0, r * cell), Offset(size.width, r * cell), thin);
@@ -300,22 +353,7 @@ class _WellPainter extends CustomPainter {
 
     final p = piece;
     if (p != null) {
-      final ghostRow = board.landingRow(p.cells, p.row, p.col);
       final color = blockColors[p.colorIndex];
-      if (ghostRow != p.row) {
-        for (final c in p.cells) {
-          paintBlock(
-            canvas,
-            Rect.fromLTWH(
-              (p.col + c.col) * cell,
-              (ghostRow + c.row) * cell,
-              cell,
-              cell,
-            ),
-            color.withValues(alpha: 0.25),
-          );
-        }
-      }
       for (final c in p.cells) {
         paintBlock(
           canvas,
@@ -377,20 +415,28 @@ class _Controls extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<FallingCubit>();
 
-    Widget button(IconData icon, VoidCallback onTap, {bool primary = false}) {
+    Widget button(
+      IconData icon,
+      VoidCallback onTap, {
+      bool primary = false,
+      double iconSize = 34,
+    }) {
       return Expanded(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Material(
-            color: primary ? AppColors.primary : SudokuColors.of(context).headerChip,
+            color: primary
+                ? AppColors.primary
+                : SudokuColors.of(context).headerChip,
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
               onTap: onTap,
               child: SizedBox(
-                height: 56,
+                height: 52,
                 child: Icon(
                   icon,
+                  size: iconSize,
                   color: primary ? Colors.white : AppColors.primary,
                 ),
               ),
@@ -402,11 +448,171 @@ class _Controls extends StatelessWidget {
 
     return Row(
       children: [
-        button(Icons.arrow_left, cubit.moveLeft),
+        button(Icons.arrow_left, cubit.moveLeft, iconSize: 46),
         button(Icons.rotate_right, cubit.rotate),
-        button(Icons.arrow_right, cubit.moveRight),
-        button(Icons.keyboard_double_arrow_down, cubit.hardDrop, primary: true),
+        button(Icons.arrow_right, cubit.moveRight, iconSize: 46),
+        const Expanded(child: _FastFallButton()),
       ],
+    );
+  }
+}
+
+/// Speeds up the fall while it is held down; releasing returns to normal.
+class _FastFallButton extends StatefulWidget {
+  const _FastFallButton();
+
+  @override
+  State<_FastFallButton> createState() => _FastFallButtonState();
+}
+
+class _FastFallButtonState extends State<_FastFallButton> {
+  Timer? _timer;
+  bool _pressed = false;
+
+  void _start() {
+    final cubit = context.read<FallingCubit>();
+    setState(() => _pressed = true);
+    cubit.softDrop();
+    _timer?.cancel();
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 60),
+      (_) => cubit.softDrop(),
+    );
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+    if (mounted) setState(() => _pressed = false);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Listener(
+        onPointerDown: (_) => _start(),
+        onPointerUp: (_) => _stop(),
+        onPointerCancel: (_) => _stop(),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 80),
+          height: 52,
+          decoration: BoxDecoration(
+            color: _pressed
+                ? AppColors.primary.withValues(alpha: 0.75)
+                : AppColors.primary,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 44,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PausedOverlay extends StatelessWidget {
+  const _PausedOverlay({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = SudokuColors.of(context);
+    final cubit = context.read<FallingCubit>();
+
+    return Positioned.fill(
+      child: ColoredBox(
+        color: colors.overlayScrim,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _MenuButton(
+                    label: l10n.fallingResume,
+                    onPressed: cubit.resume,
+                    filled: true,
+                  ),
+                  const SizedBox(height: 12),
+                  _MenuButton(
+                    label: l10n.fallingRestart,
+                    onPressed: cubit.restart,
+                  ),
+                  const SizedBox(height: 12),
+                  _MenuButton(
+                    label: l10n.settingsTitle,
+                    onPressed: () => showSettingsSheet(context),
+                  ),
+                  const SizedBox(height: 12),
+                  _MenuButton(
+                    label: l10n.fallingExit,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuButton extends StatelessWidget {
+  const _MenuButton({
+    required this.label,
+    required this.onPressed,
+    this.filled = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(22),
+    );
+    const textStyle = TextStyle(fontSize: 20, fontWeight: FontWeight.w500);
+
+    return SizedBox(
+      height: 64,
+      child: filled
+          ? FilledButton(
+              onPressed: onPressed,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                shape: shape,
+                textStyle: textStyle,
+              ),
+              child: Text(label),
+            )
+          : OutlinedButton(
+              onPressed: onPressed,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: shape,
+                textStyle: textStyle,
+              ),
+              child: Text(label),
+            ),
     );
   }
 }

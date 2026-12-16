@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sudoblock/features/falling_blocks/domain/falling_piece.dart';
 import 'package:sudoblock/features/falling_blocks/presentation/cubit/falling_cubit.dart';
 
 FallingCubit make() => FallingCubit(random: Random(4), autoTick: false);
@@ -57,5 +58,47 @@ void main() {
       expect(p.col, greaterThanOrEqualTo(0));
       expect(p.col + p.width, lessThanOrEqualTo(9));
     }
+  });
+
+  test('pause freezes the game until resumed', () {
+    final cubit = make();
+    final row = cubit.state.current!.row;
+    final col = cubit.state.current!.col;
+    cubit.pause();
+    expect(cubit.state.isPaused, isTrue);
+    cubit.tick();
+    cubit.moveLeft();
+    cubit.hardDrop();
+    expect(cubit.state.current!.row, row);
+    expect(cubit.state.current!.col, col);
+    expect(cubit.state.score, 0);
+    cubit.togglePause();
+    expect(cubit.state.isPaused, isFalse);
+    cubit.tick();
+    expect(cubit.state.current!.row, row + 1);
+  });
+
+  test('restart from the pause menu starts a fresh, unpaused game', () {
+    final cubit = make();
+    cubit.hardDrop();
+    cubit.pause();
+    expect(cubit.state.score, greaterThan(0));
+    cubit.restart();
+    expect(cubit.state.isPaused, isFalse);
+    expect(cubit.state.score, 0);
+    expect(cubit.state.bestScore, greaterThan(0));
+  });
+
+  test('colors are random and independent of the shape', () {
+    final colors = <int>{};
+    final generator = FallingShapeGenerator(Random(9));
+    final byShape = <int, Set<int>>{};
+    for (var i = 0; i < 300; i++) {
+      final shape = generator.next();
+      colors.add(shape.colorIndex);
+      byShape.putIfAbsent(shape.cells.length, () => {}).add(shape.colorIndex);
+    }
+    expect(colors.length, 6);
+    expect(byShape[3]!.length, greaterThan(1));
   });
 }
