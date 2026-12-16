@@ -136,6 +136,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drag the blocks onto the grid. Fill a row, a column or a 3×3 box to clear it.'**
   String get blockPuzzleHint;
+
+  /// No description provided for @modePlaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Place blocks'**
+  String get modePlaceTitle;
+
+  /// No description provided for @modePlaceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag blocks onto the grid. Fill rows, columns or 3×3 boxes.'**
+  String get modePlaceDescription;
+
+  /// No description provided for @modeFallingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling blocks'**
+  String get modeFallingTitle;
+
+  /// No description provided for @modeFallingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks fall into a 9-wide well. Complete rows to clear them.'**
+  String get modeFallingDescription;
+
+  /// No description provided for @fallingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Falling Blocks'**
+  String get fallingTitle;
+
+  /// No description provided for @fallingLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get fallingLines;
+
+  /// No description provided for @fallingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get fallingLevel;
+
+  /// No description provided for @fallingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get fallingNext;
+
+  /// No description provided for @fallingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag sideways to move, tap to rotate, swipe down to drop.'**
+  String get fallingHint;
 }
 
 class _AppLocalizationsDelegate

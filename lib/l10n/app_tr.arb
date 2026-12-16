@@ -6,5 +6,14 @@
   "blockPuzzleBest": "En iyi",
   "blockPuzzleGameOverTitle": "Hamle kalmadı",
   "blockPuzzlePlayAgain": "Tekrar oyna",
-  "blockPuzzleHint": "Blokları ızgaraya sürükle. Bir satırı, sütunu ya da 3×3 kutuyu doldurunca silinir."
+  "blockPuzzleHint": "Blokları ızgaraya sürükle. Bir satırı, sütunu ya da 3×3 kutuyu doldurunca silinir.",
+  "modePlaceTitle": "Blok yerleştir",
+  "modePlaceDescription": "Blokları ızgaraya sürükle. Satırları, sütunları ya da 3×3 kutuları doldur.",
+  "modeFallingTitle": "Düşen bloklar",
+  "modeFallingDescription": "Bloklar 9 sütunluk kuyuya düşer. Satırları tamamlayarak sil.",
+  "fallingTitle": "Düşen Bloklar",
+  "fallingLines": "Satır",
+  "fallingLevel": "Seviye",
+  "fallingNext": "Sonraki",
+  "fallingHint": "Yana sürükle, döndürmek için dokun, düşürmek için aşağı kaydır."
 }

@@ -8,13 +8,13 @@ import 'block_puzzle_state.dart';
 
 class BlockPuzzleCubit extends Cubit<BlockPuzzleState> {
   BlockPuzzleCubit({Random? random})
-      : _generator = BlockPieceGenerator(random),
-        super(
-          BlockPuzzleState(
-            board: BlockBoard.empty(),
-            tray: const [null, null, null],
-          ),
-        ) {
+    : _generator = BlockPieceGenerator(random),
+      super(
+        BlockPuzzleState(
+          board: BlockBoard.empty(),
+          tray: const [null, null, null],
+        ),
+      ) {
     _start();
   }
 
@@ -56,8 +56,8 @@ class BlockPuzzleCubit extends Cubit<BlockPuzzleState> {
     final score = state.score + gained;
 
     final isOver = tray.whereType<BlockPiece>().every(
-          (p) => !result.board.canPlaceAnywhere(p),
-        );
+      (p) => !result.board.canPlaceAnywhere(p),
+    );
 
     emit(
       state.copyWith(

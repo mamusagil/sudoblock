@@ -30,4 +30,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockPuzzleHint =>
       'Drag the blocks onto the grid. Fill a row, a column or a 3×3 box to clear it.';
+
+  @override
+  String get modePlaceTitle => 'Place blocks';
+
+  @override
+  String get modePlaceDescription =>
+      'Drag blocks onto the grid. Fill rows, columns or 3×3 boxes.';
+
+  @override
+  String get modeFallingTitle => 'Falling blocks';
+
+  @override
+  String get modeFallingDescription =>
+      'Blocks fall into a 9-wide well. Complete rows to clear them.';
+
+  @override
+  String get fallingTitle => 'Falling Blocks';
+
+  @override
+  String get fallingLines => 'Lines';
+
+  @override
+  String get fallingLevel => 'Level';
+
+  @override
+  String get fallingNext => 'Next';
+
+  @override
+  String get fallingHint =>
+      'Drag sideways to move, tap to rotate, swipe down to drop.';
 }

@@ -5,20 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/sudoku_colors.dart';
+import '../../../../core/widgets/block_painting.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/block_board.dart';
 import '../../domain/block_piece.dart';
 import '../cubit/block_puzzle_cubit.dart';
 import '../cubit/block_puzzle_state.dart';
-
-const List<Color> _blockColors = [
-  Color(0xFF6E82F0),
-  Color(0xFFEF6C6C),
-  Color(0xFF4FBF8B),
-  Color(0xFFF2B84B),
-  Color(0xFFA06CE8),
-  Color(0xFF4FB3D9),
-];
 
 class BlockPuzzlePage extends StatelessWidget {
   const BlockPuzzlePage({super.key, this.cubit});
@@ -73,10 +65,7 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
     final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return null;
     final local = box.globalToLocal(feedbackTopLeft);
-    return (
-      row: (local.dy / cell).round(),
-      col: (local.dx / cell).round(),
-    );
+    return (row: (local.dy / cell).round(), col: (local.dx / cell).round());
   }
 
   void _updateHover(int slot, Offset topLeft, double cell) {
@@ -102,6 +91,13 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = SudokuColors.of(context);
+    // Leave room for the top bar, hint and tray so short screens don't overflow.
+    final boardSide =
+        ((MediaQuery.sizeOf(context).height -
+                    MediaQuery.paddingOf(context).vertical -
+                    170) /
+                1.28)
+            .clamp(120.0, 420.0);
 
     return Scaffold(
       body: SafeArea(
@@ -126,7 +122,7 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                       const Spacer(),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final side = min(constraints.maxWidth, 420.0);
+                          final side = min(constraints.maxWidth, boardSide);
                           return Center(
                             child: SizedBox(
                               width: side,
@@ -144,18 +140,19 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                                   details.offset,
                                   side / BlockBoard.size,
                                 ),
-                                builder: (context, _, _) => ValueListenableBuilder<
-                                    _Hover?>(
-                                  valueListenable: _hover,
-                                  builder: (context, hover, _) => CustomPaint(
-                                    key: _boardKey,
-                                    painter: _BoardPainter(
-                                      board: state.board,
-                                      hover: hover,
-                                      colors: colors,
+                                builder: (context, _, _) =>
+                                    ValueListenableBuilder<_Hover?>(
+                                      valueListenable: _hover,
+                                      builder: (context, hover, _) =>
+                                          CustomPaint(
+                                            key: _boardKey,
+                                            painter: _BoardPainter(
+                                              board: state.board,
+                                              hover: hover,
+                                              colors: colors,
+                                            ),
+                                          ),
                                     ),
-                                  ),
-                                ),
                               ),
                             ),
                           );
@@ -164,7 +161,7 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                       const Spacer(),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final side = min(constraints.maxWidth, 420.0);
+                          final side = min(constraints.maxWidth, boardSide);
                           final boardCell = side / BlockBoard.size;
                           return SizedBox(
                             width: side,
@@ -176,9 +173,11 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                                       piece: state.tray[i],
                                       slot: i,
                                       boardCell: boardCell,
-                                      playable: state.tray[i] != null &&
-                                          state.board
-                                              .canPlaceAnywhere(state.tray[i]!),
+                                      playable:
+                                          state.tray[i] != null &&
+                                          state.board.canPlaceAnywhere(
+                                            state.tray[i]!,
+                                          ),
                                       onDragEnd: () => _hover.value = null,
                                     ),
                                   ),
@@ -191,7 +190,8 @@ class _BlockPuzzleViewState extends State<_BlockPuzzleView> {
                     ],
                   ),
                 ),
-                if (state.isGameOver) _GameOverOverlay(l10n: l10n, state: state),
+                if (state.isGameOver)
+                  _GameOverOverlay(l10n: l10n, state: state),
               ],
             );
           },
@@ -212,29 +212,35 @@ class _TopBar extends StatelessWidget {
     final colors = SudokuColors.of(context);
 
     Widget stat(String label, int value) => Column(
-          children: [
-            Text(
-              label.toUpperCase(),
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: colors.givenDigit.withValues(alpha: 0.55),
-              ),
-            ),
-            Text(
-              '$value',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        );
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            color: colors.givenDigit.withValues(alpha: 0.55),
+          ),
+        ),
+        Text(
+          '$value',
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+        ),
+      ],
+    );
 
     return Row(
       children: [
-        const SizedBox(width: 8),
+        if (Navigator.of(context).canPop())
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: AppColors.primary),
+            onPressed: () => Navigator.of(context).pop(),
+          )
+        else
+          const SizedBox(width: 8),
         Expanded(
           child: Text(
             l10n.blockPuzzleTitle,
@@ -283,10 +289,8 @@ class _TraySlot extends StatelessWidget {
               child: Draggable<int>(
                 data: slot,
                 maxSimultaneousDrags: playable ? 1 : 0,
-                dragAnchorStrategy: (draggable, context, position) => Offset(
-                  p.width * boardCell / 2,
-                  p.height * boardCell + 56,
-                ),
+                dragAnchorStrategy: (draggable, context, position) =>
+                    Offset(p.width * boardCell / 2, p.height * boardCell + 56),
                 onDragEnd: (_) => onDragEnd(),
                 onDraggableCanceled: (_, _) => onDragEnd(),
                 feedback: Material(
@@ -322,26 +326,6 @@ class _PieceView extends StatelessWidget {
   }
 }
 
-void _paintBlock(Canvas canvas, Rect rect, Color color) {
-  final rrect = RRect.fromRectAndRadius(
-    rect.deflate(1.5),
-    Radius.circular(rect.width * 0.18),
-  );
-  canvas.drawRRect(rrect, Paint()..color = color);
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        rrect.left + rect.width * 0.1,
-        rrect.top + rect.width * 0.08,
-        rrect.width * 0.8,
-        rrect.height * 0.28,
-      ),
-      Radius.circular(rect.width * 0.12),
-    ),
-    Paint()..color = Colors.white.withValues(alpha: 0.22),
-  );
-}
-
 class _PiecePainter extends CustomPainter {
   _PiecePainter(this.piece, this.cell);
 
@@ -350,9 +334,9 @@ class _PiecePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final color = _blockColors[piece.colorIndex];
+    final color = blockColors[piece.colorIndex];
     for (final c in piece.cells) {
-      _paintBlock(
+      paintBlock(
         canvas,
         Rect.fromLTWH(c.col * cell, c.row * cell, cell, cell),
         color,
@@ -418,11 +402,11 @@ class _BoardPainter extends CustomPainter {
       for (var c = 0; c < BlockBoard.size; c++) {
         final v = board.at(r, c);
         if (v == 0) continue;
-        var color = _blockColors[v - 1];
+        var color = blockColors[v - 1];
         if (h != null && h.clears.contains(r * BlockBoard.size + c)) {
           color = Color.lerp(color, Colors.white, 0.45)!;
         }
-        _paintBlock(
+        paintBlock(
           canvas,
           Rect.fromLTWH(c * cell, r * cell, cell, cell),
           color,
@@ -432,15 +416,18 @@ class _BoardPainter extends CustomPainter {
 
     if (h != null) {
       final base = h.valid
-          ? _blockColors[h.piece.colorIndex].withValues(alpha: 0.45)
+          ? blockColors[h.piece.colorIndex].withValues(alpha: 0.45)
           : Colors.red.withValues(alpha: 0.25);
       for (final c in h.piece.cells) {
         final r = h.row + c.row;
         final col = h.col + c.col;
-        if (r < 0 || r >= BlockBoard.size || col < 0 || col >= BlockBoard.size) {
+        if (r < 0 ||
+            r >= BlockBoard.size ||
+            col < 0 ||
+            col >= BlockBoard.size) {
           continue;
         }
-        _paintBlock(
+        paintBlock(
           canvas,
           Rect.fromLTWH(col * cell, r * cell, cell, cell),
           base,
@@ -491,10 +478,7 @@ class _GameOverOverlay extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${l10n.blockPuzzleScore}: ${state.score}',
-                style: TextStyle(
-                  fontSize: 18,
-                  color: colors.givenDigit,
-                ),
+                style: TextStyle(fontSize: 18, color: colors.givenDigit),
               ),
               const SizedBox(height: 24),
               FilledButton(

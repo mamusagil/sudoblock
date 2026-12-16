@@ -6,5 +6,14 @@
   "blockPuzzleBest": "Best",
   "blockPuzzleGameOverTitle": "No moves left",
   "blockPuzzlePlayAgain": "Play again",
-  "blockPuzzleHint": "Drag the blocks onto the grid. Fill a row, a column or a 3×3 box to clear it."
+  "blockPuzzleHint": "Drag the blocks onto the grid. Fill a row, a column or a 3×3 box to clear it.",
+  "modePlaceTitle": "Place blocks",
+  "modePlaceDescription": "Drag blocks onto the grid. Fill rows, columns or 3×3 boxes.",
+  "modeFallingTitle": "Falling blocks",
+  "modeFallingDescription": "Blocks fall into a 9-wide well. Complete rows to clear them.",
+  "fallingTitle": "Falling Blocks",
+  "fallingLines": "Lines",
+  "fallingLevel": "Level",
+  "fallingNext": "Next",
+  "fallingHint": "Drag sideways to move, tap to rotate, swipe down to drop."
 }

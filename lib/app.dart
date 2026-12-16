@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
-import 'features/block_puzzle/presentation/pages/block_puzzle_page.dart';
+import 'features/home/mode_picker_page.dart';
 import 'l10n/app_localizations.dart';
 
 class SudoBlockApp extends StatelessWidget {
@@ -23,7 +23,7 @@ class SudoBlockApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const BlockPuzzlePage(),
+      home: const ModePickerPage(),
     );
   }
 }
